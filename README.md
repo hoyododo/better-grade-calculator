@@ -40,7 +40,7 @@ The project is currently in the planning phase. Once development is complete, us
 4. Start the local server.
 
 ```bash
-git clone https://github.com/STARPLEXO/better-grade-calculator.git
+git clone https://github.com/hoyododo/better-grade-calculator.git
 cd better-grade-calculator
 npm install
 npm run dev
