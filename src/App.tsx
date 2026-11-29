@@ -1,14 +1,34 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CourseList from "./components/CourseList";
 import { calculateGPA, points } from "./utils/gpa";
 import type { Course } from "./utils/gpa";
 
 function App() {
-    const [courses, setCourses] = useState<Course[]>([]);
+    
+    const [courses, setCourses] = useState<Course[]>(() => {
+        let saved = localStorage.getItem("courses");
+
+        if (saved !== null) {
+            try {
+                return JSON.parse(saved);
+            } catch {
+                return [];
+            }
+        }
+
+        return [];
+    });
+
     const [name, setName] = useState("");
     const [grade, setGrade] = useState("A");
     const [credits, setCredits] = useState("");
+
+
+    useEffect(() => {
+        localStorage.setItem("courses", JSON.stringify(courses));
+    }, [courses]);
+
 
     function addCourse() {
         if (name.trim() === "" || credits.trim() === "" ||
