@@ -3,6 +3,8 @@ export type Assignment = {
     name: string;
     score: number | null;
     weight: number;
+    dueDate: string;
+    completed: boolean;
 };
 
 

@@ -62,60 +62,112 @@ function App() {
     }
 
 
-function saveAssignment(courseIndex: number, index = -1) {
-    let course = courses[courseIndex];
-    let old = course.assignments[index];
 
-    let name = prompt("Assignment Name:", old?.name || "");
+    
+    function saveAssignment(courseIndex: number, index = -1) {
+        let course = courses[courseIndex];
+        let old = course.assignments[index];
 
-    if (name === null || name.trim() === "") {
-        return;
+        let name = prompt("Assignment Name:", old?.name || "");
+
+        if (name === null || name.trim() === "") {
+            return;
+        }
+
+        let input = prompt(
+            "Score (blank if not graded):",
+            old?.score?.toString() ?? ""
+        );
+
+        if (input === null) {
+            return;
+        }
+
+        let score = input.trim() === "" ? null : Number(input);
+
+        if (score !== null &&
+            (!Number.isFinite(score) || score < 0 || score > 100)) {
+            return;
+        }
+
+        let weightInput = prompt(
+            "Weight (%):",
+            old?.weight.toString() ?? ""
+        );
+
+        if (weightInput === null || weightInput.trim() === "") {
+            return;
+        }
+
+        let weight = Number(weightInput);
+
+        if (!Number.isFinite(weight) || weight <= 0 || weight > 100) {
+            return;
+        }
+
+        let dueDate = prompt(
+            "Due Date (YYYY-MM-DD):",
+            old?.dueDate ?? ""
+        );
+
+        if (dueDate === null) {
+            return;
+        }
+
+        dueDate = dueDate.trim();
+
+        if (dueDate !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+            alert("Use YYYY-MM-DD for the due date.");
+            return;
+        }
+
+        let status = prompt(
+            "Completed? (yes/no):",
+            old?.completed ? "yes" : "no"
+        );
+
+        if (status === null) {
+            return;
+        }
+
+        status = status.trim().toLowerCase();
+
+        if (status !== "yes" && status !== "no") {
+            alert("Enter yes or no.");
+            return;
+        }
+
+        let completed = status === "yes";
+
+        let assignments = [...course.assignments];
+
+        if (index === -1) {
+            assignments.push({
+                name: name,
+                score: score,
+                weight: weight,
+                dueDate: dueDate,
+                completed: completed
+            });
+        } else {
+            assignments[index] = {
+                name: name,
+                score: score,
+                weight: weight,
+                dueDate: dueDate,
+                completed: completed
+            };
+        }
+
+        let updated = [...courses];
+
+        updated[courseIndex] = {
+            ...course,
+            assignments: assignments
+        };
+
+        setCourses(updated);
     }
-
-    let input = prompt(
-        "Score (blank if not graded):",
-        old?.score?.toString() ?? ""
-    );
-
-    if (input === null) {
-        return;
-    }
-
-    let score = input.trim() === "" ? null : Number(input);
-
-    if (score !== null &&
-        (!Number.isFinite(score) || score < 0 || score > 100)) {
-        return;
-    }
-
-    let weightInput = prompt(
-        "Assignment Weight (%):",
-        old?.weight.toString() ?? ""
-    );
-
-    if (weightInput === null || weightInput.trim() === "") {
-        return;
-    }
-
-    let weight = Number(weightInput);
-
-    if (!Number.isFinite(weight) || weight <= 0 || weight > 100) {
-        return;
-    }
-
-    let assignments = [...course.assignments];
-
-    if (index === -1) {
-        assignments.push({ name, score, weight });
-    } else {
-        assignments[index] = { name, score, weight };
-    }
-
-    let updated = [...courses];
-    updated[courseIndex] = { ...course, assignments };
-
-    setCourses(updated);
-}
 
 
     function removeAssignment(courseIndex: number, index: number) {

@@ -28,8 +28,10 @@ function CourseList({ courses, editCourse, removeCourse,
 
                     <p>
                         Current Grade: {
-                            calculateWeightedGrade(course)?.toFixed(2) ?? "N/A"
-                        }%
+                            calculateWeightedGrade(course) === null
+                                ? "N/A"
+                                : calculateWeightedGrade(course)!.toFixed(2) + "%"
+                        }
                     </p>
 
                     <button
@@ -46,31 +48,69 @@ function CourseList({ courses, editCourse, removeCourse,
                         Remove Course
                     </button>
 
-                    <h4>Assignments</h4>
+                    <h4>Upcoming Assignments</h4>
 
-                    {course.assignments.map((assignment, j) => (
-                        <p key={j}>
-                            {assignment.name} -
-                            {assignment.score === null
-                                ? " Not graded"
-                                : " " + assignment.score + "%"}
-                            {" - Weight: " + assignment.weight + "%"}
+                    {course.assignments.map((assignment, j) => {
+                        if (assignment.completed) {
+                            return null;
+                        }
 
-                            <button
-                                className={buttonStyle}
-                                onClick={() => saveAssignment(i, j)}
-                            >
-                                Edit
-                            </button>
+                        return (
+                            <p key={j}>
+                                {assignment.name} -
+                                Due: {assignment.dueDate || "No date"} -
+                                Weight: {assignment.weight}%
 
-                            <button
-                                className={buttonStyle}
-                                onClick={() => removeAssignment(i, j)}
-                            >
-                                Remove
-                            </button>
-                        </p>
-                    ))}
+                                <button
+                                    className={buttonStyle}
+                                    onClick={() => saveAssignment(i, j)}
+                                >
+                                    Edit
+                                </button>
+
+                                <button
+                                    className={buttonStyle}
+                                    onClick={() => removeAssignment(i, j)}
+                                >
+                                    Remove
+                                </button>
+                            </p>
+                        );
+                    })}
+
+                    <hr />
+
+                    <h4>Completed Assignments</h4>
+
+                    {course.assignments.map((assignment, j) => {
+                        if (!assignment.completed) {
+                            return null;
+                        }
+
+                        return (
+                            <p key={j}>
+                                {assignment.name} -
+                                {assignment.score === null
+                                    ? " Not graded"
+                                    : " " + assignment.score + "%"}
+                                {" - Weight: " + assignment.weight + "%"}
+
+                                <button
+                                    className={buttonStyle}
+                                    onClick={() => saveAssignment(i, j)}
+                                >
+                                    Edit
+                                </button>
+
+                                <button
+                                    className={buttonStyle}
+                                    onClick={() => removeAssignment(i, j)}
+                                >
+                                    Remove
+                                </button>
+                            </p>
+                        );
+                    })}
 
                     <button
                         className={buttonStyle}
