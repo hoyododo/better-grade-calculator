@@ -17,7 +17,43 @@ function App() {
             }
         }
 
-        return [];
+        return [
+        {
+            name: "CS 18000",
+            grade: "A",
+            credits: 4,
+            assignments: [
+                {
+                    name: "Homework 1",
+                    score: 95,
+                    weight: 20,
+                    dueDate: "2026-12-01",
+                    completed: true
+                },
+                {
+                    name: "Homework 2",
+                    score: null,
+                    weight: 20,
+                    dueDate: "2026-12-05",
+                    completed: false
+                }
+            ]
+        }
+        ,
+        {
+            name: "MA 26100",
+            grade: "B",
+            credits: 4,
+            assignments: []
+        },
+        {
+            name: "BIO 11000",
+            grade: "A-",
+            credits: 3,
+            assignments: []
+        }
+    ];
+
     });
 
     const [name, setName] = useState("");
@@ -240,7 +276,7 @@ function App() {
 
            
             <button
-                className="border bg-gray-200 px-3 py-1 m-1 rounded cursor-pointer"
+                className="border bg-gray-200 px-3 py-1 m-1  cursor-pointer"
                 onClick={addCourse}
             >
                 Add Course

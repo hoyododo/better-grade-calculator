@@ -13,7 +13,7 @@ type Props = {
 function CourseList({ courses, editCourse, removeCourse,
     saveAssignment, removeAssignment }: Props) {
 
-    const buttonStyle = "border bg-gray-200 px-3 py-1 m-1 rounded cursor-pointer";
+    const buttonStyle = "border bg-gray-200 px-3 py-1 m-1 cursor-pointer";
 
     return (
         <div>
