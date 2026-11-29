@@ -61,44 +61,62 @@ function App() {
         setCourses(updated);
     }
 
-    function saveAssignment(courseIndex: number, index = -1) {
-        let course = courses[courseIndex];
-        let old = course.assignments[index];
 
-        let name = prompt("Assignment Name:", old?.name || "");
+function saveAssignment(courseIndex: number, index = -1) {
+    let course = courses[courseIndex];
+    let old = course.assignments[index];
 
-        if (name === null || name.trim() === "") {
-            return;
-        }
+    let name = prompt("Assignment Name:", old?.name || "");
 
-        let input = prompt(
-            "Score (blank if not graded):",
-            old?.score?.toString() ?? ""
-        );
-
-        if (input === null) {
-            return;
-        }
-
-        let score = input.trim() === "" ? null : Number(input);
-
-        if (score !== null &&
-            (!Number.isFinite(score) || score < 0 || score > 100)) {
-            return;
-        }
-
-        let updated = [...courses];
-        let assignments = [...course.assignments];
-
-        if (index === -1) {
-            assignments.push({ name, score });
-        } else {
-            assignments[index] = { name, score };
-        }
-
-        updated[courseIndex] = { ...course, assignments };
-        setCourses(updated);
+    if (name === null || name.trim() === "") {
+        return;
     }
+
+    let input = prompt(
+        "Score (blank if not graded):",
+        old?.score?.toString() ?? ""
+    );
+
+    if (input === null) {
+        return;
+    }
+
+    let score = input.trim() === "" ? null : Number(input);
+
+    if (score !== null &&
+        (!Number.isFinite(score) || score < 0 || score > 100)) {
+        return;
+    }
+
+    let weightInput = prompt(
+        "Assignment Weight (%):",
+        old?.weight.toString() ?? ""
+    );
+
+    if (weightInput === null || weightInput.trim() === "") {
+        return;
+    }
+
+    let weight = Number(weightInput);
+
+    if (!Number.isFinite(weight) || weight <= 0 || weight > 100) {
+        return;
+    }
+
+    let assignments = [...course.assignments];
+
+    if (index === -1) {
+        assignments.push({ name, score, weight });
+    } else {
+        assignments[index] = { name, score, weight };
+    }
+
+    let updated = [...courses];
+    updated[courseIndex] = { ...course, assignments };
+
+    setCourses(updated);
+}
+
 
     function removeAssignment(courseIndex: number, index: number) {
         let updated = [...courses];
@@ -148,7 +166,14 @@ function App() {
                 onChange={e => setCredits(e.target.value)}
             />
 
-            <button onClick={addCourse}>Add Course</button>
+           
+            <button
+                className="border bg-gray-200 px-3 py-1 m-1 rounded cursor-pointer"
+                onClick={addCourse}
+            >
+                Add Course
+            </button>
+
 
             <h2>Semester GPA: {calculateGPA(courses).toFixed(2)}</h2>
         </div>

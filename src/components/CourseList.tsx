@@ -1,5 +1,6 @@
 
 import type { Course } from "../utils/gpa";
+import { calculateWeightedGrade } from "../utils/gpa";
 
 type Props = {
     courses: Course[];
@@ -12,30 +13,69 @@ type Props = {
 function CourseList({ courses, editCourse, removeCourse,
     saveAssignment, removeAssignment }: Props) {
 
+    const buttonStyle = "border bg-gray-200 px-3 py-1 m-1 rounded cursor-pointer";
+
     return (
         <div>
             <h2>My Courses</h2>
 
             {courses.map((course, i) => (
                 <div key={i}>
-                    <h3>{course.name} - {course.grade} - {course.credits} credits</h3>
+                    <h3>
+                        {course.name} - {course.grade} -
+                        {course.credits} credits
+                    </h3>
 
-                    <button onClick={() => editCourse(i)}>Edit</button>
-                    <button onClick={() => removeCourse(i)}>Remove</button>
+                    <p>
+                        Current Grade: {
+                            calculateWeightedGrade(course)?.toFixed(2) ?? "N/A"
+                        }%
+                    </p>
+
+                    <button
+                        className={buttonStyle}
+                        onClick={() => editCourse(i)}
+                    >
+                        Edit Course
+                    </button>
+
+                    <button
+                        className={buttonStyle}
+                        onClick={() => removeCourse(i)}
+                    >
+                        Remove Course
+                    </button>
 
                     <h4>Assignments</h4>
 
                     {course.assignments.map((assignment, j) => (
                         <p key={j}>
-                            {assignment.name} - {assignment.score === null
-                                ? "Not graded" : assignment.score + "%"}
+                            {assignment.name} -
+                            {assignment.score === null
+                                ? " Not graded"
+                                : " " + assignment.score + "%"}
+                            {" - Weight: " + assignment.weight + "%"}
 
-                            <button onClick={() => saveAssignment(i, j)}>Edit</button>
-                            <button onClick={() => removeAssignment(i, j)}>Remove</button>
+                            <button
+                                className={buttonStyle}
+                                onClick={() => saveAssignment(i, j)}
+                            >
+                                Edit
+                            </button>
+
+                            <button
+                                className={buttonStyle}
+                                onClick={() => removeAssignment(i, j)}
+                            >
+                                Remove
+                            </button>
                         </p>
                     ))}
 
-                    <button onClick={() => saveAssignment(i)}>
+                    <button
+                        className={buttonStyle}
+                        onClick={() => saveAssignment(i)}
+                    >
                         Add Assignment
                     </button>
 
