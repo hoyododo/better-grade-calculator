@@ -1,8 +1,8 @@
 
 import { useState } from "react";
-import CourseList from "./CourseList";
-import { calculateGPA, points } from "./gpa";
-import type { Course } from "./gpa";
+import CourseList from "./components/CourseList";
+import { calculateGPA, points } from "./utils/gpa";
+import type { Course } from "./utils/gpa";
 
 function App() {
     const [courses, setCourses] = useState<Course[]>([]);
@@ -11,16 +11,16 @@ function App() {
     const [credits, setCredits] = useState("");
 
     function addCourse() {
-        if (name.trim() === "" || credits === "" ||
-            !Number.isFinite(Number(credits)) ||
-            Number(credits) <= 0) {
+        if (name.trim() === "" || credits.trim() === "" ||
+            !Number.isFinite(Number(credits)) || Number(credits) <= 0) {
             return;
         }
 
         setCourses([...courses, {
             name: name,
             grade: grade,
-            credits: Number(credits)
+            credits: Number(credits),
+            assignments: []
         }]);
 
         setName("");
@@ -31,13 +31,97 @@ function App() {
         setCourses(courses.filter((_, i) => i !== index));
     }
 
+    function editCourse(index: number) {
+        let course = courses[index];
+
+        let name = prompt("Course Name:", course.name);
+        let grade = prompt("Grade:", course.grade);
+        let credits = prompt("Credits:", String(course.credits));
+
+        if (name === null || grade === null || credits === null) {
+            return;
+        }
+
+        grade = grade.trim().toUpperCase();
+
+        if (name.trim() === "" || points[grade] === undefined ||
+            credits.trim() === "" || !Number.isFinite(Number(credits)) ||
+            Number(credits) <= 0) {
+            return;
+        }
+
+        let updated = [...courses];
+        updated[index] = {
+            ...course,
+            name: name,
+            grade: grade,
+            credits: Number(credits)
+        };
+
+        setCourses(updated);
+    }
+
+    function saveAssignment(courseIndex: number, index = -1) {
+        let course = courses[courseIndex];
+        let old = course.assignments[index];
+
+        let name = prompt("Assignment Name:", old?.name || "");
+
+        if (name === null || name.trim() === "") {
+            return;
+        }
+
+        let input = prompt(
+            "Score (blank if not graded):",
+            old?.score?.toString() ?? ""
+        );
+
+        if (input === null) {
+            return;
+        }
+
+        let score = input.trim() === "" ? null : Number(input);
+
+        if (score !== null &&
+            (!Number.isFinite(score) || score < 0 || score > 100)) {
+            return;
+        }
+
+        let updated = [...courses];
+        let assignments = [...course.assignments];
+
+        if (index === -1) {
+            assignments.push({ name, score });
+        } else {
+            assignments[index] = { name, score };
+        }
+
+        updated[courseIndex] = { ...course, assignments };
+        setCourses(updated);
+    }
+
+    function removeAssignment(courseIndex: number, index: number) {
+        let updated = [...courses];
+        let course = updated[courseIndex];
+
+        updated[courseIndex] = {
+            ...course,
+            assignments: course.assignments.filter((_, i) => i !== index)
+        };
+
+        setCourses(updated);
+    }
+
     return (
         <div>
             <h1>Better Grade Calculator</h1>
 
             <CourseList
                 courses={courses}
+                editCourse={editCourse}
                 removeCourse={removeCourse}
+                saveAssignment={saveAssignment}
+                removeAssignment={removeAssignment}
             />
 
             <h2>Add Course</h2>
@@ -64,13 +148,9 @@ function App() {
                 onChange={e => setCredits(e.target.value)}
             />
 
-            <button onClick={addCourse}>
-                Add Course
-            </button>
+            <button onClick={addCourse}>Add Course</button>
 
-            <h2>
-                Semester GPA: {calculateGPA(courses).toFixed(2)}
-            </h2>
+            <h2>Semester GPA: {calculateGPA(courses).toFixed(2)}</h2>
         </div>
     );
 }
