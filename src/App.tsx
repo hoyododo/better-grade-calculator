@@ -5,78 +5,96 @@ import { calculateGPA, points } from "./utils/gpa";
 import type { Course } from "./utils/gpa";
 
 function App() {
-    
     const [courses, setCourses] = useState<Course[]>(() => {
         let saved = localStorage.getItem("courses");
 
         if (saved !== null) {
             try {
-                return JSON.parse(saved);
+                let data = JSON.parse(saved);
+
+                if (Array.isArray(data)) {
+                    return data;
+                }
             } catch {
-                return [];
+                console.log("Could not load courses");
             }
         }
 
-        return [
-        {
-            name: "CS 18000",
-            grade: "A",
-            credits: 4,
-            assignments: [
-                {
-                    name: "Homework 1",
-                    score: 95,
-                    weight: 20,
-                    dueDate: "2026-12-01",
-                    completed: true
-                },
-                {
-                    name: "Homework 2",
-                    score: null,
-                    weight: 20,
-                    dueDate: "2026-12-05",
-                    completed: false
-                }
-            ]
-        }
-        ,
-        {
-            name: "MA 26100",
-            grade: "B",
-            credits: 4,
-            assignments: []
-        },
-        {
-            name: "BIO 11000",
-            grade: "A-",
-            credits: 3,
-            assignments: []
-        }
-    ];
-
+        return [];
     });
+
+    const [semesters, setSemesters] = useState<string[]>(() => {
+        let saved = localStorage.getItem("semesters");
+
+        if (saved !== null) {
+            try {
+                let data = JSON.parse(saved);
+
+                if (Array.isArray(data)) {
+                    return [...new Set([
+                        "Fall 2026",
+                        ...data.filter(
+                            (item): item is string =>
+                                typeof item === "string"
+                        )
+                    ])];
+                }
+            } catch {
+                console.log("Could not load semesters");
+            }
+        }
+
+        return ["Fall 2026"];
+    });
+
+    const [semester, setSemester] = useState(
+        () => localStorage.getItem("selectedSemester") || "Fall 2026"
+    );
 
     const [name, setName] = useState("");
     const [grade, setGrade] = useState("A");
     const [credits, setCredits] = useState("");
 
-
     useEffect(() => {
         localStorage.setItem("courses", JSON.stringify(courses));
     }, [courses]);
 
+    useEffect(() => {
+        localStorage.setItem("semesters", JSON.stringify(semesters));
+        localStorage.setItem("selectedSemester", semester);
+    }, [semesters, semester]);
+
+    function addSemester() {
+        let name = prompt("Semester Name (Example: Spring 2027):");
+
+        if (name === null || name.trim() === "") {
+            return;
+        }
+
+        name = name.trim();
+
+        if (semesters.includes(name)) {
+            alert("Semester already exists.");
+            return;
+        }
+
+        setSemesters([...semesters, name]);
+        setSemester(name);
+    }
 
     function addCourse() {
         if (name.trim() === "" || credits.trim() === "" ||
-            !Number.isFinite(Number(credits)) || Number(credits) <= 0) {
+            !Number.isFinite(Number(credits)) ||
+            Number(credits) <= 0) {
             return;
         }
 
         setCourses([...courses, {
-            name: name,
+            name: name.trim(),
             grade: grade,
             credits: Number(credits),
-            assignments: []
+            assignments: [],
+            semester: semester
         }]);
 
         setName("");
@@ -90,36 +108,37 @@ function App() {
     function editCourse(index: number) {
         let course = courses[index];
 
-        let name = prompt("Course Name:", course.name);
-        let grade = prompt("Grade:", course.grade);
-        let credits = prompt("Credits:", String(course.credits));
+        let newName = prompt("Course Name:", course.name);
+        let newGrade = prompt("Letter Grade:", course.grade);
+        let newCredits = prompt("Credits:", String(course.credits));
 
-        if (name === null || grade === null || credits === null) {
+        if (newName === null || newGrade === null ||
+            newCredits === null) {
             return;
         }
 
-        grade = grade.trim().toUpperCase();
+        newGrade = newGrade.trim().toUpperCase();
 
-        if (name.trim() === "" || points[grade] === undefined ||
-            credits.trim() === "" || !Number.isFinite(Number(credits)) ||
-            Number(credits) <= 0) {
+        if (newName.trim() === "" || points[newGrade] === undefined ||
+            newCredits.trim() === "" ||
+            !Number.isFinite(Number(newCredits)) ||
+            Number(newCredits) <= 0) {
+            alert("Invalid course information.");
             return;
         }
 
         let updated = [...courses];
+
         updated[index] = {
             ...course,
-            name: name,
-            grade: grade,
-            credits: Number(credits)
+            name: newName.trim(),
+            grade: newGrade,
+            credits: Number(newCredits)
         };
 
         setCourses(updated);
     }
 
-
-
-    
     function saveAssignment(courseIndex: number, index = -1) {
         let course = courses[courseIndex];
         let old = course.assignments[index];
@@ -143,12 +162,13 @@ function App() {
 
         if (score !== null &&
             (!Number.isFinite(score) || score < 0 || score > 100)) {
+            alert("Invalid score.");
             return;
         }
 
         let weightInput = prompt(
             "Weight (%):",
-            old?.weight.toString() ?? ""
+            old?.weight?.toString() ?? ""
         );
 
         if (weightInput === null || weightInput.trim() === "") {
@@ -158,6 +178,7 @@ function App() {
         let weight = Number(weightInput);
 
         if (!Number.isFinite(weight) || weight <= 0 || weight > 100) {
+            alert("Invalid weight.");
             return;
         }
 
@@ -172,8 +193,9 @@ function App() {
 
         dueDate = dueDate.trim();
 
-        if (dueDate !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
-            alert("Use YYYY-MM-DD for the due date.");
+        if (dueDate !== "" &&
+            !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+            alert("Use YYYY-MM-DD.");
             return;
         }
 
@@ -194,25 +216,20 @@ function App() {
         }
 
         let completed = status === "yes";
-
         let assignments = [...course.assignments];
 
+        let assignment = {
+            name: name.trim(),
+            score: score,
+            weight: weight,
+            dueDate: dueDate,
+            completed: completed
+        };
+
         if (index === -1) {
-            assignments.push({
-                name: name,
-                score: score,
-                weight: weight,
-                dueDate: dueDate,
-                completed: completed
-            });
+            assignments.push(assignment);
         } else {
-            assignments[index] = {
-                name: name,
-                score: score,
-                weight: weight,
-                dueDate: dueDate,
-                completed: completed
-            };
+            assignments[index] = assignment;
         }
 
         let updated = [...courses];
@@ -225,25 +242,48 @@ function App() {
         setCourses(updated);
     }
 
-
     function removeAssignment(courseIndex: number, index: number) {
         let updated = [...courses];
         let course = updated[courseIndex];
 
         updated[courseIndex] = {
             ...course,
-            assignments: course.assignments.filter((_, i) => i !== index)
+            assignments: course.assignments.filter(
+                (_, i) => i !== index
+            )
         };
 
         setCourses(updated);
     }
 
+    const semesterCourses = courses.filter(course =>
+        (course.semester ?? "Fall 2026") === semester
+    );
+
     return (
         <div>
             <h1>Better Grade Calculator</h1>
 
+            <h2>Select Semester</h2>
+
+            <select
+                value={semester}
+                onChange={e => setSemester(e.target.value)}
+            >
+                {semesters.map(s => (
+                    <option key={s} value={s}>
+                        {s}
+                    </option>
+                ))}
+            </select>
+
+            <button onClick={addSemester}>
+                Add Semester
+            </button>
+
             <CourseList
                 courses={courses}
+                semester={semester}
                 editCourse={editCourse}
                 removeCourse={removeCourse}
                 saveAssignment={saveAssignment}
@@ -274,16 +314,15 @@ function App() {
                 onChange={e => setCredits(e.target.value)}
             />
 
-           
-            <button
-                className="border bg-gray-200 px-3 py-1 m-1  cursor-pointer"
-                onClick={addCourse}
-            >
+            <button onClick={addCourse}>
                 Add Course
             </button>
 
+            <hr />
 
-            <h2>Semester GPA: {calculateGPA(courses).toFixed(2)}</h2>
+            <h2>
+                {semester} GPA: {calculateGPA(semesterCourses).toFixed(2)}
+            </h2>
         </div>
     );
 }

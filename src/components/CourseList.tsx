@@ -4,124 +4,137 @@ import { calculateWeightedGrade } from "../utils/gpa";
 
 type Props = {
     courses: Course[];
+    semester: string;
     editCourse: (index: number) => void;
     removeCourse: (index: number) => void;
     saveAssignment: (courseIndex: number, index?: number) => void;
     removeAssignment: (courseIndex: number, index: number) => void;
 };
 
-function CourseList({ courses, editCourse, removeCourse,
+function CourseList({ courses, semester, editCourse, removeCourse,
     saveAssignment, removeAssignment }: Props) {
 
-    const buttonStyle = "border bg-gray-200 px-3 py-1 m-1 cursor-pointer";
+    const buttonStyle = "border bg-gray-200 px-3 py-1 m-1 rounded cursor-pointer";
+
+    function gradeText(course: Course) {
+        let grade = calculateWeightedGrade(course);
+
+        if (grade === null) {
+            return "N/A";
+        }
+
+        return grade.toFixed(2) + "%";
+    }
 
     return (
         <div>
             <h2>My Courses</h2>
 
-            {courses.map((course, i) => (
-                <div key={i}>
-                    <h3>
-                        {course.name} - {course.grade} -
-                        {course.credits} credits
-                    </h3>
+            {courses.map((course, i) => {
+                if ((course.semester ?? "Fall 2026") !== semester) {
+                    return null;
+                }
 
-                    <p>
-                        Current Grade: {
-                            calculateWeightedGrade(course) === null
-                                ? "N/A"
-                                : calculateWeightedGrade(course)!.toFixed(2) + "%"
-                        }
-                    </p>
+                return (
+                    <div key={i}>
+                        <h3>
+                            {course.name} - {course.grade} -
+                            {course.credits} credits
+                        </h3>
 
-                    <button
-                        className={buttonStyle}
-                        onClick={() => editCourse(i)}
-                    >
-                        Edit Course
-                    </button>
+                        <p>
+                            Current Grade: {gradeText(course)}
+                        </p>
 
-                    <button
-                        className={buttonStyle}
-                        onClick={() => removeCourse(i)}
-                    >
-                        Remove Course
-                    </button>
+                        <button
+                            className={buttonStyle}
+                            onClick={() => editCourse(i)}
+                        >
+                            Edit Course
+                        </button>
 
-                    <h4>Upcoming Assignments</h4>
+                        <button
+                            className={buttonStyle}
+                            onClick={() => removeCourse(i)}
+                        >
+                            Remove Course
+                        </button>
 
-                    {course.assignments.map((assignment, j) => {
-                        if (assignment.completed) {
-                            return null;
-                        }
+                        <h4>Upcoming Assignments</h4>
 
-                        return (
-                            <p key={j}>
-                                {assignment.name} -
-                                Due: {assignment.dueDate || "No date"} -
-                                Weight: {assignment.weight}%
+                        {course.assignments.map((assignment, j) => {
+                            if (assignment.completed) {
+                                return null;
+                            }
 
-                                <button
-                                    className={buttonStyle}
-                                    onClick={() => saveAssignment(i, j)}
-                                >
-                                    Edit
-                                </button>
+                            return (
+                                <p key={j}>
+                                    {assignment.name} -
+                                    Due: {assignment.dueDate || "No date"} -
+                                    Weight: {assignment.weight}%
 
-                                <button
-                                    className={buttonStyle}
-                                    onClick={() => removeAssignment(i, j)}
-                                >
-                                    Remove
-                                </button>
-                            </p>
-                        );
-                    })}
+                                    <button
+                                        className={buttonStyle}
+                                        onClick={() => saveAssignment(i, j)}
+                                    >
+                                        Edit
+                                    </button>
 
-                    <hr />
+                                    <button
+                                        className={buttonStyle}
+                                        onClick={() => removeAssignment(i, j)}
+                                    >
+                                        Remove
+                                    </button>
+                                </p>
+                            );
+                        })}
 
-                    <h4>Completed Assignments</h4>
+                        <hr />
 
-                    {course.assignments.map((assignment, j) => {
-                        if (!assignment.completed) {
-                            return null;
-                        }
+                        <h4>Completed Assignments</h4>
 
-                        return (
-                            <p key={j}>
-                                {assignment.name} -
-                                {assignment.score === null
-                                    ? " Not graded"
-                                    : " " + assignment.score + "%"}
-                                {" - Weight: " + assignment.weight + "%"}
+                        {course.assignments.map((assignment, j) => {
+                            if (!assignment.completed) {
+                                return null;
+                            }
 
-                                <button
-                                    className={buttonStyle}
-                                    onClick={() => saveAssignment(i, j)}
-                                >
-                                    Edit
-                                </button>
+                            return (
+                                <p key={j}>
+                                    {assignment.name} -
+                                    {assignment.score === null
+                                        ? " Not graded"
+                                        : " " + assignment.score + "%"}
+                                    {" - Weight: " + assignment.weight + "%"}
 
-                                <button
-                                    className={buttonStyle}
-                                    onClick={() => removeAssignment(i, j)}
-                                >
-                                    Remove
-                                </button>
-                            </p>
-                        );
-                    })}
+                                    <button
+                                        className={buttonStyle}
+                                        onClick={() => saveAssignment(i, j)}
+                                    >
+                                        Edit
+                                    </button>
 
-                    <button
-                        className={buttonStyle}
-                        onClick={() => saveAssignment(i)}
-                    >
-                        Add Assignment
-                    </button>
+                                    <button
+                                        className={buttonStyle}
+                                        onClick={() => removeAssignment(i, j)}
+                                    >
+                                        Remove
+                                    </button>
+                                </p>
+                            );
+                        })}
 
-                    <hr />
-                </div>
-            ))}
+                        <button
+                            className={buttonStyle}
+                            onClick={() => saveAssignment(i)}
+                        >
+                            Add Assignment
+                        </button>
+
+                        <hr />
+                    </div>
+                );
+            })}
         </div>
     );
 }

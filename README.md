@@ -64,7 +64,7 @@ Future features planned for V2.0 and beyond:
 - [ ] Add a what-if grade calculator.
 - [ ] Display grade history and progress charts.
 - [ ] Implement assignment deadline notifications.
-- [ ] Support multiple semesters.
+- [X] Support multiple semesters.
 
 ## Project Documentation
 
